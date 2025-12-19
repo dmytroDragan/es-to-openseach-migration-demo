@@ -1,0 +1,50 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.2
+    container_name: demo-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - path.repo=/usr/share/elasticsearch/snapshots
+    ports:
+      - "9200:9200"
+    networks:
+      - demo-network
+    volumes:
+      - demo-snapshots:/usr/share/elasticsearch/snapshots
+
+  opensearch:
+    image: opensearchproject/opensearch:2.15.0 # Using 2.15.0 as 2.19 might not be available yet, will adjust if needed
+    container_name: demo-opensearch
+    environment:
+      - discovery.type=single-node
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=myStrongPassword123!
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+      - "plugins.security.disabled=true"
+    ports:
+      - "29200:9200"
+    networks:
+      - demo-network
+
+  migration-console:
+    image: public.ecr.aws/opensearchproject/opensearch-migrations-console:latest
+    container_name: demo-console
+    depends_on:
+      - elasticsearch
+      - opensearch
+    networks:
+      - demo-network
+    volumes:
+      - ./services.yaml:/config/migration_services.yaml
+      - demo-snapshots:/snapshots
+    environment:
+      - MIGRATION_USE_SERVICES_YAML_CONFIG=true
+
+networks:
+  demo-network:
+    driver: bridge
+
+volumes:
+  demo-snapshots:
+    driver: local

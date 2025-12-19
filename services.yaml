@@ -1,0 +1,19 @@
+source_cluster:
+  endpoint: "http://elasticsearch:9200"
+  allow_insecure: true
+  version: "ES_8.12"
+  no_auth: null
+target_cluster:
+  endpoint: "http://opensearch:9200"
+  allow_insecure: true
+  no_auth: null
+snapshot:
+  snapshot_name: "demo-snapshot"
+  snapshot_repo_name: "demo-repo"
+  fs:
+    repo_path: "/snapshots"
+metadata_migration:
+  from_snapshot:
+    snapshot_name: "demo-snapshot"
+    fs:
+      repo_path: "/snapshots"
